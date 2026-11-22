@@ -1,9 +1,10 @@
 let express=require("express");
 let DataBase=require("../database.js");
 let api=express.Router();
+//FUCK ASK MISS ABOUT THIS
+
 /*const ALLOWED_IPS=[
-    "127.0.0.1",
-    "123.456.7.89"
+    "127.0.0.1"
 ];
 api.use((request,response,next)=>
 {
@@ -20,29 +21,41 @@ api.use((request,response,next)=>
 
 let db=new DataBase();
 
-api.get('/',(request,response)=>
+api.get('/collection/:collectionName',async(request,response,next)=>
 {
-    console.log("PLEASE");
-    response.send("please i'm so tired:",request);
+    let results=await db.find(request.params.collectionName,{});
+    next(results);
 })
 
-api.get("/collection/:collectionName/:id",async(request,response)=>
+api.get("/collection/:collectionName/:id",async(request,response,next)=>
 {
-    let results=await db.find(request.params.collectionName, request.params.id);
-
-    if (results.msg)
-    {
-        response.status(400).send(results.msg);
-    }
-    else
-    {
-        response.send(JSON.parse(results).result);
-    }
+    let results=await db.find(request.params.collectionName, request.params.id,true);
+    next(results);
 })
 
-api.post("/order",async(request,response)=>
+api.post("/collection/:collectionName",async(request,response,next)=>
 {
-    console.log("cart:",request.body);
+    console.log(request.body)
+    let results=await db.add(request.params.collectionName,request.body);
+    next(results);
+})
+
+api.put("/:collectionName/:id",async(request,response,next)=>
+{
+    let results=await db.update(request.params.collectionName, {_id: request.params.id},{$set});
+    next(results);
+})
+
+api.delete("/:collectionName/:id",async(request,response,next)=>
+{
+    let results=await db.update(request.params.collectionName, {_id: request.params.id});
+    next(results);
+})
+
+api.use((results,request,response,next)=>
+{
+    console.log(results);
+    response.status(results.status).send({message: results.result});
 })
 
 module.exports=api;

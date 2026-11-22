@@ -25,22 +25,98 @@ class DataBase
         }
     }
 
-    async find(collectionSearch,id)
+    async find(collectionSearch,toFind,id=false)
     {
+        let result;
+        let status;
         try
         {
-            if (!ObjectId.isValid(id))
-            {
-                return ({msg: "Invalid ObjectId"});
-            }
-
             let toSearch=this.db.collection(collectionSearch);
-            const result=await toSearch.find({_id: new ObjectId(id)}).toArray();
-            return (JSON.stringify({result:result}))
+            if (id)
+            {
+                if (!ObjectId.isValid(id))
+                {
+                    return ({status:400, result:"Invalid ObjectId"});
+                }
+                result=await toSearch.findOne({_id: new ObjectId(toFind)});
+            }
+            else
+            {
+                result=await toSearch.find(toFind).toArray();
+            }
+            status=200;
         }
         catch (error)
         {
-            return error;
+            status=400;
+            result=error;
+        }
+        finally
+        {
+            return {status: status, result: result}
+        }
+    }
+
+    async add(collectionAdd,query)
+    {
+        let result;
+        let status;
+        try
+        {
+            let toAdd=this.db.collection(collectionAdd);
+            result=await toAdd.insertOne(query);
+            status=200;
+        }
+        catch (error)
+        {
+            status=400;
+            result=error;
+        }
+        finally
+        {
+            return {status: status, result: result}
+        }
+    }
+
+    async update(collectionUpdate,query,updateTo)
+    {
+        let result;
+        let status;
+        try
+        {
+            let toUpdate=this.db.collection(collectionUpdate);
+            result=await toUpdate.updateOne(query,updateTo);
+            status=200;
+        }
+        catch (error)
+        {
+            status=400;
+            result=error;
+        }
+        finally
+        {
+            return {status: status, result: result}
+        }
+    }
+
+    async delete(collectionDelete,query)
+    {
+        let result;
+        let status;
+        try
+        {
+            let toDelete=this.db.collection(collectionDelete);
+            result=await toDelete.deleteOne(query);
+            status=200;
+        }
+        catch (error)
+        {
+            status=400;
+            result=error;
+        }
+        finally
+        {
+            return {status: status, result: result}
         }
     }
 
