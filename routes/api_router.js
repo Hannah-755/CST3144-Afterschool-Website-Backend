@@ -46,7 +46,7 @@ api.put("/:collectionName/:id",async(request,response,next)=>
     next(results);
 })
 
-api.delete("/:collectionName/:id",async(request,response,next)=>
+api.delete("collection/:collectionName/:id",async(request,response,next)=>
 {
     let results=await db.update(request.params.collectionName, {_id: request.params.id});
     next(results);
@@ -55,7 +55,7 @@ api.delete("/:collectionName/:id",async(request,response,next)=>
 api.use((results,request,response,next)=>
 {
     console.log(results);
-    response.status(results.status).send({message: results.result});
+    response.status(results.status).send(results.result);
 })
 
 module.exports=api;

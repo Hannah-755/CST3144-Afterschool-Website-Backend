@@ -25,10 +25,26 @@ class DataBase
         }
     }
 
+    //List of collections to ensure a collection actually exists in the database
+    async collection_check(collection)
+    {
+        const collections = await this.db.listCollections().toArray();
+        const collectionName=collections.map(c => c.name);
+
+        return collectionName.includes(collection)
+    }
+
     async find(collectionSearch,toFind,id=false)
     {
         let result;
         let status;
+
+        if (await this.collection_check(collectionSearch)===false)
+        {
+            return ({status:400, result:"Invalid collection"});
+        }
+        
+        console.log(this.collectionNames);
         try
         {
             let toSearch=this.db.collection(collectionSearch);
@@ -49,7 +65,8 @@ class DataBase
         catch (error)
         {
             status=400;
-            result=error;
+            result=error.toString();
+            console.log("result:",result)
         }
         finally
         {
@@ -61,6 +78,12 @@ class DataBase
     {
         let result;
         let status;
+
+        if (await this.collection_check(collectionAdd)===false)
+        {
+            return ({status:400, result:"Invalid collection"});
+        }
+
         try
         {
             let toAdd=this.db.collection(collectionAdd);
@@ -70,7 +93,7 @@ class DataBase
         catch (error)
         {
             status=400;
-            result=error;
+            result=error.toString();
         }
         finally
         {
@@ -82,6 +105,12 @@ class DataBase
     {
         let result;
         let status;
+
+        if (await this.collection_check(collectionUpdate)===false)
+        {
+            return ({status:400, result:"Invalid collection"});
+        }
+
         try
         {
             let toUpdate=this.db.collection(collectionUpdate);
@@ -91,7 +120,7 @@ class DataBase
         catch (error)
         {
             status=400;
-            result=error;
+            result=error.toString();
         }
         finally
         {
@@ -103,6 +132,12 @@ class DataBase
     {
         let result;
         let status;
+
+        if (await this.collection_check(collectionDelete)===false)
+        {
+            return ({status:400, result:"Invalid collection"});
+        }
+
         try
         {
             let toDelete=this.db.collection(collectionDelete);
@@ -112,7 +147,7 @@ class DataBase
         catch (error)
         {
             status=400;
-            result=error;
+            result=error.toString();
         }
         finally
         {
