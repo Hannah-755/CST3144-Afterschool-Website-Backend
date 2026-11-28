@@ -25,41 +25,56 @@ class DataBase
         }
     }
 
-    //List of collections to ensure a collection actually exists in the database
-    async collection_check(collection)
+    async validation_checks(collection,id=undefined)
     {
+        let error=false;
+        let message="OK";
+        
         const collections = await this.db.listCollections().toArray();
         const collectionName=collections.map(c => c.name);
-
-        return collectionName.includes(collection)
+        
+        //Checks if a given collection actually exists
+        if (collectionName.includes(collection))
+        {
+            //(If there is an id to check) checks if the id presented is valid.
+            if (id!==undefined)
+            {
+                error=!ObjectId.isValid(toFind);
+                message="Invalid Object ID";
+            }
+        }
+        else
+        {
+            error=true;
+            message="Invalid collection";
+        }
+        
+        return {error:error,message:message}
     }
 
-    async find(collectionSearch,toFind,id=false)
+    async find(collectionSearch,toFind,id=undefined)
     {
         let result;
         let status;
 
-        if (await this.collection_check(collectionSearch)===false)
+        let check=await this.validation_checks(collectionSearch,id)
+        if (check.error===true)
         {
-            return ({status:400, result:"Invalid collection"});
+            return {status:400, result:check.message};
         }
-        
-        console.log(this.collectionNames);
+
         try
         {
             let toSearch=this.db.collection(collectionSearch);
-            if (id)
+            if (id!==undefined)
             {
-                if (!ObjectId.isValid(id))
-                {
-                    return ({status:400, result:"Invalid ObjectId"});
-                }
                 result=await toSearch.findOne({_id: new ObjectId(toFind)});
             }
             else
             {
                 result=await toSearch.find(toFind).toArray();
             }
+            result=JSON.stringify(result);
             status=200;
         }
         catch (error)
@@ -79,11 +94,11 @@ class DataBase
         let result;
         let status;
 
-        if (await this.collection_check(collectionAdd)===false)
+        let check=await this.validation_checks(collectionAdd)
+        if (check.error===true)
         {
-            return ({status:400, result:"Invalid collection"});
+            return {status:400, result:check.message};
         }
-
         try
         {
             let toAdd=this.db.collection(collectionAdd);
@@ -101,20 +116,21 @@ class DataBase
         }
     }
 
-    async update(collectionUpdate,query,updateTo)
+    async update(collectionUpdate,id,updateTo)
     {
         let result;
         let status;
 
-        if (await this.collection_check(collectionUpdate)===false)
+        let check=await this.validation_checks(collectionUpdate,id)
+        if (check.error===true)
         {
-            return ({status:400, result:"Invalid collection"});
+            return {status:400, result:check.message};
         }
 
         try
         {
             let toUpdate=this.db.collection(collectionUpdate);
-            result=await toUpdate.updateOne(query,updateTo);
+            result=await toUpdate.updateOne({_id:new ObjectId(id)},updateTo);
             status=200;
         }
         catch (error)
@@ -133,9 +149,10 @@ class DataBase
         let result;
         let status;
 
-        if (await this.collection_check(collectionDelete)===false)
+        let check=await this.validation_checks(collectionDelete)
+        if (check.error===true)
         {
-            return ({status:400, result:"Invalid collection"});
+            return {status:400, result:check.message};
         }
 
         try
