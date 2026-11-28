@@ -144,12 +144,12 @@ class DataBase
         }
     }
 
-    async delete(collectionDelete,query)
+    async delete(collectionDelete,id)
     {
         let result;
         let status;
 
-        let check=await this.validation_checks(collectionDelete)
+        let check=await this.validation_checks(collectionDelete,id)
         if (check.error===true)
         {
             return {status:400, result:check.message};
