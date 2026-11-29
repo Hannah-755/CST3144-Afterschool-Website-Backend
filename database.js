@@ -39,7 +39,7 @@ class DataBase
             //(If there is an id to check) checks if the id presented is valid.
             if (id!==undefined)
             {
-                error=!ObjectId.isValid(toFind);
+                error=!ObjectId.isValid(id);
                 message="Invalid Object ID";
             }
         }
@@ -158,7 +158,7 @@ class DataBase
         try
         {
             let toDelete=this.db.collection(collectionDelete);
-            result=await toDelete.deleteOne(query);
+            result=await toDelete.deleteOne({_id:new ObjectId(id)});
             status=200;
         }
         catch (error)

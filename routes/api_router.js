@@ -15,11 +15,11 @@ api.get('/collection/:collectionName',async(request,response,next)=>
                 {location:{$regex:search,$options:"i"}},
                 {$expr:{$regexMatch:
                     {input: {$toString: "$space"},
-                    $regex:search,$options:"i"}}
+                    regex:search,options:"i"}}
                 },
                 {$expr:{$regexMatch:
                     {input: {$toString: "$price"},
-                    $regex:search,$options:"i"}}
+                    regex:search,options:"i"}}
                 }
             ]
         }
@@ -46,15 +46,15 @@ api.put("/collection/:collectionName/:id",async(request,response,next)=>
     next(results);
 })
 
-api.delete("collection/:collectionName/:id",async(request,response,next)=>
+api.delete("/collection/:collectionName/:id",async(request,response,next)=>
 {
-    let results=await db.update(request.params.collectionName, request.params.id);
+    let results=await db.delete(request.params.collectionName, request.params.id);
     next(results);
 })
 
 api.use((results,request,response,next)=>
 {
-    console.log(results);
+    console.log("Results of request:",results);
     response.status(results.status).send(results.result);
 })
 

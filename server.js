@@ -29,6 +29,7 @@ async function startServer()
 
 app.use((request,response,next)=>
 {
+    console.log("Request Type:",request.method);
     console.log("Request IP:",request.url);
     console.log("Request date: "+new Date());
     next();
