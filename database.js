@@ -25,7 +25,7 @@ class DataBase
         }
     }
 
-    async validation_checks(collection,id=undefined)
+    async validation_checks(collection,toFind,id=undefined)
     {
         let error=false;
         let message="OK";
@@ -39,7 +39,7 @@ class DataBase
             //(If there is an id to check) checks if the id presented is valid.
             if (id!==undefined)
             {
-                error=!ObjectId.isValid(id);
+                error=!ObjectId.isValid(toFind);
                 message="Invalid Object ID";
             }
         }
@@ -57,7 +57,7 @@ class DataBase
         let result;
         let status;
 
-        let check=await this.validation_checks(collectionSearch,id)
+        let check=await this.validation_checks(collectionSearch,toFind,id)
         if (check.error===true)
         {
             return {status:400, result:check.message};
