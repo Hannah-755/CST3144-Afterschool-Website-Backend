@@ -31,7 +31,7 @@ app.use((request,response,next)=>
 {
     console.log("Request Type:",request.method);
     console.log("Request IP:",request.url);
-    console.log("Request date: "+new Date());
+    console.log("Request date: "+new Date()),"\n";
     next();
 })
 

@@ -33,6 +33,16 @@ api.get("/collection/:collectionName/:id",async(request,response,next)=>
     next(results);
 })
 
+api.get("/enrolment/:lessonid",async (request,response,next) => 
+{
+    let results=await db.find("lessons",request.params.lessonid,true);
+    if (results.status===200)
+    {
+        results={status:results.status,result:String("Enrolment: "+ JSON.parse(results.result).enrolment)};
+    }
+    next(results);
+})
+
 api.post("/collection/:collectionName",async(request,response,next)=>
 {
     let results=await db.add(request.params.collectionName,request.body);
