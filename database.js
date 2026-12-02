@@ -81,7 +81,6 @@ class DataBase
         {
             status=400;
             result=error.toString();
-            console.log("result:",result)
         }
         finally
         {
